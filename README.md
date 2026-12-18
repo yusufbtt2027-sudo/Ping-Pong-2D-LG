@@ -1,4 +1,4 @@
 Yusuf BTT
-# yusufbtt2027-first-repo
-## İn this project Music theme is changed. We hope this will be best extension.
+# Ping-Pong-2D-LG
+## Ping Pong 2d tamamen liquid glass tema
 ##Kaynakça: Gemini AI
