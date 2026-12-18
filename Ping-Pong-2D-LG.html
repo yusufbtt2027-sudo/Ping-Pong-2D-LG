@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Liquid Glass Ping Pong — Hyper Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        /* =========================================
+           THEME VARIABLES (VisionOS / iOS 26 Style)
+           ========================================= */
+        :root {
+            --orb-1: rgba(56, 189, 248, 0.85);
+            --orb-2: rgba(168, 85, 247, 0.82);
+            --orb-3: rgba(236, 72, 153, 0.65);
+            --orb-4: rgba(59, 130, 246, 0.78);
+            --bg-center: #0d122b;
+            --bg-edge: #03040a;
+            --p1-color: #38bdf8;
+            --p1-deep: #0284c7;
+            --p2-color: #e879f9;
+            --p2-deep: #a21caf;
+            --accent-glow: rgba(56, 189, 248, 0.45);
+        }
+
+        body[data-theme="cyber"] {
+            --orb-1: rgba(236, 72, 153, 0.88);
+            --orb-2: rgba(139, 92, 246, 0.85);
+            --orb-3: rgba(34, 211, 238, 0.75);
+            --orb-4: rgba(244, 63, 94, 0.65);
+            --bg-center: #160926;
+            --bg-edge: #05020a;
+            --p1-color: #22d3ee;
+            --p1-deep: #0891b2;
+            --p2-color: #f472b6;
+            --p2-deep: #be185d;
+            --accent-glow: rgba(236, 72, 153, 0.5);
+        }
+
+        body[data-theme="gold"] {
+            --orb-1: rgba(251, 191, 36, 0.82);
+            --orb-2: rgba(244, 63, 94, 0.78);
+            --orb-3: rgba(99, 102, 241, 0.72);
+            --orb-4: rgba(245, 158, 11, 0.68);
+            --bg-center: #181024;
+            --bg-edge: #06030a;
+            --p1-color: #fbbf24;
+            --p1-deep: #b45309;
+            --p2-color: #fb7185;
+            --p2-deep: #be123c;
+            --accent-glow: rgba(251, 191, 36, 0.48);
+        }
+
+        /* =========================================
+           BASE & AURORA BACKGROUND
+           ========================================= */
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            background-color: var(--bg-edge);
+            color: #ffffff;
+            touch-action: none;
+            transition: background-color 0.6s ease;
+        }
+
+        .aurora-bg {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            z-index: 0;
+            background: radial-gradient(circle at 50% 50%, var(--bg-center) 0%, var(--bg-edge) 100%);
+            transition: background 0.6s ease;
+        }
+
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(88px);
+            opacity: 0.68;
+            mix-blend-mode: screen;
+            will-change: transform;
+            transition: background 0.7s ease;
+        }
+
+        .orb-1 {
+            width: 48vw; height: 48vw;
+            background: radial-gradient(circle, var(--orb-1) 0%, transparent 70%);
+            top: -14%; left: -10%;
+        }
+        .orb-2 {
+            width: 52vw; height: 52vw;
+            background: radial-gradient(circle, var(--orb-2) 0%, transparent 70%);
+            bottom: -18%; right: -12%;
+        }
+        .orb-3 {
+            width: 38vw; height: 38vw;
+            background: radial-gradient(circle, var(--orb-3) 0%, transparent 70%);
+            top: 30%; left: 32%;
+        }
+        .orb-4 {
+            width: 34vw; height: 34vw;
+            background: radial-gradient(circle, var(--orb-4) 0%, transparent 70%);
+            bottom: 8%; left: 12%;
+        }
+
+        /* =========================================
+           MULTI-LAYERED LIQUID GLASS SURFACES
+           ========================================= */
+        .liquid-glass {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 100%);
+            backdrop-filter: blur(28px) saturate(200%);
+            -webkit-backdrop-filter: blur(28px) saturate(200%);
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            box-shadow:
+                0 20px 50px rgba(0, 0, 0, 0.48),
+                inset 0 1px 1.5px rgba(255, 255, 255, 0.55),
+                inset 0 -1px 1px rgba(255, 255, 255, 0.08),
+                inset 0 0 24px rgba(255, 255, 255, 0.05);
+        }
+
+        .liquid-glass-arena {
+            position: relative;
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.11) 0%, rgba(10, 15, 32, 0.34) 50%, rgba(255, 255, 255, 0.06) 100%);
+            backdrop-filter: blur(26px) saturate(190%);
+            -webkit-backdrop-filter: blur(26px) saturate(190%);
+            border: 1.5px solid rgba(255, 255, 255, 0.28);
+            box-shadow:
+                0 32px 90px rgba(0, 0, 0, 0.68),
+                0 0 60px var(--accent-glow),
+                inset 0 1.5px 3px rgba(255, 255, 255, 0.62),
+                inset 0 -2px 3px rgba(255, 255, 255, 0.12),
+                inset 0 0 48px rgba(255, 255, 255, 0.06);
+            border-radius: 30px;
+            overflow: hidden;
+            will-change: transform, filter;
+        }
+
+        /* Refractive diagonal glossy corner highlight */
+        .liquid-glass-arena::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                118deg,
+                rgba(255, 255, 255, 0.16) 0%,
+                rgba(255, 255, 255, 0.03) 26%,
+                rgba(255, 255, 255, 0) 42%,
+                rgba(255, 255, 255, 0.05) 76%,
+                rgba(255, 255, 255, 0.12) 100%
+            );
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        /* Hairline inner frosted frame */
+        .liquid-glass-arena::after {
+            content: '';
+            position: absolute;
+            inset: 7px;
+            border-radius: 23px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        /* Chromatic Aberration Smash Flash */
+        .chromatic-flash {
+            filter: drop-shadow(-4px 0 0 rgba(56, 189, 248, 0.75)) drop-shadow(4px 0 0 rgba(244, 63, 94, 0.75)) contrast(1.12) saturate(1.25);
+        }
+
+        /* Glass Buttons */
+        .glass-btn {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.05) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28), inset 0 1px 1px rgba(255, 255, 255, 0.48);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+            cursor: pointer;
+        }
+        .glass-btn:hover {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.12) 100%);
+            border-color: rgba(255, 255, 255, 0.5);
+            transform: translateY(-1px);
+            box-shadow: 0 10px 26px var(--accent-glow), inset 0 1px 1.5px rgba(255, 255, 255, 0.75);
+        }
+        .glass-btn:active {
+            transform: translateY(1px) scale(0.97);
+        }
+        .glass-btn.active {
+            background: linear-gradient(135deg, var(--p1-color) 0%, var(--p2-color) 100%);
+            border-color: rgba(255, 255, 255, 0.8);
+            color: #050814 !important;
+            font-weight: 800;
+            box-shadow: 0 0 24px var(--accent-glow), inset 0 1.5px 2px rgba(255, 255, 255, 0.9);
+        }
+
+        .glass-btn-primary {
+            background: linear-gradient(135deg, var(--p1-color) 0%, var(--p2-color) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.75);
+            color: #040712;
+            box-shadow: 0 12px 32px var(--accent-glow), inset 0 1.5px 2.5px rgba(255, 255, 255, 0.9);
+            transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+            cursor: pointer;
+        }
+        .glass-btn-primary:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 16px 42px var(--accent-glow), inset 0 2px 3px #fff;
+        }
+        .glass-btn-primary:active {
+            transform: translateY(1px) scale(0.98);
+        }
+
+        @keyframes scorePop {
+            0% { transform: scale(1); }
+            35% { transform: scale(1.42); filter: drop-shadow(0 0 18px currentColor); }
+            100% { transform: scale(1); }
+        }
+        .score-pop {
+            animation: scorePop 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            position: relative;
+            z-index: 1;
+        }
+
+        .overlay-panel {
+            transition: opacity 0.32s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .overlay-hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.96);
+        }
+    </style>
+</head>
+<body data-theme="ocean" class="flex flex-col items-center justify-between p-2.5 sm:p-4 select-none">
+
+    <!-- Animated Reactive Aurora Background -->
+    <div class="aurora-bg">
+        <div id="orb1" class="orb orb-1"></div>
+        <div id="orb2" class="orb orb-2"></div>
+        <div id="orb3" class="orb orb-3"></div>
+        <div id="orb4" class="orb orb-4"></div>
+    </div>
+
+    <!-- Top Floating Liquid Glass Scoreboard & Live 60 FPS Telemetry -->
+    <header class="relative z-10 w-full max-w-5xl flex items-center justify-between gap-2 sm:gap-3 mb-2">
+        <!-- Player 1 -->
+        <div class="liquid-glass rounded-2xl px-3.5 sm:px-5 py-1.5 sm:py-2 flex items-center gap-3 flex-1 justify-between max-w-[225px]">
+            <div class="flex flex-col">
+                <span class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-white/90" id="p1Label">Oyuncu 1</span>
+                <span class="text-[10px] text-white/50 hidden sm:inline">W / S · Dokun</span>
+            </div>
+            <span id="p1Score" class="text-2xl sm:text-4xl font-black tabular-nums transition-colors" style="color: var(--p1-color); text-shadow: 0 0 14px var(--p1-color);">0</span>
+        </div>
+
+        <!-- Center Telemetry Pill (Locked 60 FPS, km/h, Rally Combo) -->
+        <div class="liquid-glass rounded-full px-3 sm:px-5 py-1.5 flex items-center gap-3 sm:gap-4">
+            <div class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
+                <span id="fpsBadge" class="text-[10px] sm:text-xs font-bold tracking-wider text-emerald-300 tabular-nums">60 FPS</span>
+            </div>
+            <div class="w-px h-3.5 bg-white/20"></div>
+            <div class="flex flex-col items-center">
+                <span id="rallyBadge" class="text-[10px] sm:text-[11px] font-extrabold tracking-widest uppercase text-white/90 tabular-nums">RALLİ: 0</span>
+                <span id="speedText" class="text-[9px] sm:text-[10px] font-semibold text-white/60 tabular-nums">45 KM/S</span>
+            </div>
+            <div class="w-px h-3.5 bg-white/20 hidden sm:block"></div>
+            <span id="targetBadge" class="hidden sm:inline text-[10px] font-bold uppercase tracking-widest text-white/75 tabular-nums">HEDEF: 7</span>
+        </div>
+
+        <!-- Player 2 / AI -->
+        <div class="liquid-glass rounded-2xl px-3.5 sm:px-5 py-1.5 sm:py-2 flex items-center gap-3 flex-1 justify-between max-w-[225px]">
+            <span id="p2Score" class="text-2xl sm:text-4xl font-black tabular-nums transition-colors" style="color: var(--p2-color); text-shadow: 0 0 14px var(--p2-color);">0</span>
+            <div class="flex flex-col items-end">
+                <span class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-white/90" id="p2Label">Yapay Zeka</span>
+                <span class="text-[10px] text-white/50 hidden sm:inline" id="p2Hint">Orta</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Liquid Glass Arena -->
+    <main class="relative z-10 w-full max-w-5xl flex-1 flex items-center justify-center min-h-0 my-1">
+        <div id="arenaContainer" class="liquid-glass-arena w-full h-full max-h-[70vh] aspect-[16/10] sm:aspect-[16/9]">
+            <canvas id="gameCanvas"></canvas>
+
+            <!-- Start / Hyper Menu Overlay -->
+            <div id="menuOverlay" class="overlay-panel absolute inset-0 z-20 flex flex-col items-center justify-center p-3 sm:p-6 bg-slate-950/35 backdrop-blur-md">
+                <div class="liquid-glass rounded-3xl p-4 sm:p-6 w-full max-w-md flex flex-col items-center text-center gap-3 sm:gap-3.5">
+                    <div>
+                        <span class="inline-block px-3 py-0.5 rounded-full text-[10px] font-extrabold tracking-[0.22em] uppercase bg-white/10 border border-white/25 text-white/90 mb-1.5">
+                            60 FPS Sabit · Hyper Edition
+                        </span>
+                        <h1 class="text-2xl sm:text-3xl font-black tracking-tight bg-gradient-to-r from-white via-sky-100 to-fuchsia-200 bg-clip-text text-transparent">
+                            LIQUID GLASS PONG
+                        </h1>
+                        <p class="text-[11px] sm:text-xs text-white/65 mt-0.5">
+                            Raketini hızlı savur → <strong class="text-amber-300">SMASH</strong> patlamasını tetikle!
+                        </p>
+                    </div>
+
+                    <!-- Theme Switcher -->
+                    <div class="w-full flex flex-col gap-1.5">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-white/60">Aurora Teması</span>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button data-theme="ocean" class="theme-btn glass-btn active rounded-xl py-1.5 text-[11px] font-semibold">Okyanus</button>
+                            <button data-theme="cyber" class="theme-btn glass-btn rounded-xl py-1.5 text-[11px] font-semibold">Siber Neon</button>
+                            <button data-theme="gold" class="theme-btn glass-btn rounded-xl py-1.5 text-[11px] font-semibold">Erimiş Altın</button>
+                        </div>
+                    </div>
+
+                    <!-- Mode Selection -->
+                    <div class="w-full flex flex-col gap-1.5">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-white/60">Oyun Modu</span>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="modeAiBtn" class="glass-btn active rounded-xl py-2 text-xs font-semibold">Tek Kişilik (YZ)</button>
+                            <button id="mode2pBtn" class="glass-btn rounded-xl py-2 text-xs font-semibold">İki Kişilik</button>
+                        </div>
+                    </div>
+
+                    <!-- Difficulty Selection -->
+                    <div id="difficultySection" class="w-full flex flex-col gap-1.5 transition-opacity">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-white/60">Yapay Zeka Zorluğu</span>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button data-diff="easy" class="diff-btn glass-btn rounded-xl py-1.5 text-[11px] font-semibold">Kolay</button>
+                            <button data-diff="medium" class="diff-btn glass-btn active rounded-xl py-1.5 text-[11px] font-semibold">Orta</button>
+                            <button data-diff="hard" class="diff-btn glass-btn rounded-xl py-1.5 text-[11px] font-semibold">Pro</button>
+                        </div>
+                    </div>
+
+                    <!-- Target Score -->
+                    <div class="w-full flex flex-col gap-1.5">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-white/60">Hedef Skor</span>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button data-score="5" class="score-btn glass-btn rounded-xl py-1.5 text-[11px] font-semibold">5</button>
+                            <button data-score="7" class="score-btn glass-btn active rounded-xl py-1.5 text-[11px] font-semibold">7</button>
+                            <button data-score="11" class="score-btn glass-btn rounded-xl py-1.5 text-[11px] font-semibold">11</button>
+                        </div>
+                    </div>
+
+                    <button id="startBtn" class="glass-btn-primary w-full rounded-2xl py-3 text-sm sm:text-base font-black tracking-wide mt-0.5">
+                        OYUNU BAŞLAT
+                    </button>
+                </div>
+            </div>
+
+            <!-- Pause Overlay -->
+            <div id="pauseOverlay" class="overlay-panel overlay-hidden absolute inset-0 z-20 flex flex-col items-center justify-center p-4 bg-slate-950/35 backdrop-blur-md">
+                <div class="liquid-glass rounded-3xl p-6 sm:p-8 flex flex-col items-center gap-4 text-center min-w-[260px]">
+                    <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">Duraklatıldı</h2>
+                    <p class="text-xs text-white/65">Devam etmek için Boşluk veya P tuşuna basın</p>
+                    <div class="flex gap-3 w-full mt-1">
+                        <button id="resumeBtn" class="glass-btn-primary flex-1 rounded-xl py-2.5 px-4 text-sm font-bold">Devam Et</button>
+                        <button id="menuBtnFromPause" class="glass-btn flex-1 rounded-xl py-2.5 px-4 text-sm font-semibold text-white">Menü</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Victory Overlay -->
+            <div id="victoryOverlay" class="overlay-panel overlay-hidden absolute inset-0 z-20 flex flex-col items-center justify-center p-4 bg-slate-950/40 backdrop-blur-md">
+                <div class="liquid-glass rounded-3xl p-6 sm:p-8 flex flex-col items-center gap-4 text-center max-w-sm w-full">
+                    <div class="w-14 h-14 rounded-2xl flex items-center justify-center bg-gradient-to-br from-amber-300/35 to-fuchsia-400/35 border border-white/45 shadow-xl text-2xl">
+                        🏆
+                    </div>
+                    <div>
+                        <p class="text-[11px] font-bold uppercase tracking-[0.22em] text-amber-200">Maç Tamamlandı</p>
+                        <h2 id="winnerText" class="text-2xl sm:text-3xl font-black text-white mt-1">Oyuncu 1 Kazandı!</h2>
+                        <p id="finalScoreText" class="text-sm font-bold text-white/75 mt-1 tabular-nums">7 - 4</p>
+                    </div>
+                    <div class="flex gap-3 w-full mt-1">
+                        <button id="rematchBtn" class="glass-btn-primary flex-1 rounded-xl py-3 px-4 text-sm font-extrabold">Tekrar Oyna</button>
+                        <button id="menuBtnFromVictory" class="glass-btn flex-1 rounded-xl py-3 px-4 text-sm font-semibold text-white">Ana Menü</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Bottom Floating Glass Control Bar -->
+    <footer class="relative z-10 mt-1.5">
+        <div class="liquid-glass rounded-full px-2 sm:px-3 py-1.5 flex items-center gap-1.5 sm:gap-2">
+            <button id="quickScoreBtn" class="glass-btn rounded-full px-3 py-1.5 text-[11px] font-semibold text-white/90" title="Hedef Skoru Değiştir">
+                Hedef: <span id="quickScoreVal">7</span>
+            </button>
+            <div class="w-px h-4 bg-white/20"></div>
+            <button id="soundToggleBtn" class="glass-btn rounded-full p-2 text-white/90 flex items-center justify-center" title="Sesi Aç/Kapat" aria-label="Sesi Aç/Kapat">
+                <svg id="soundOnIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"></path>
+                </svg>
+                <svg id="soundOffIcon" class="w-4 h-4 hidden text-rose-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"></path>
+                    <line x1="23" y1="9" x2="17" y2="15"></line>
+                    <line x1="17" y1="9" x2="23" y2="15"></line>
+                </svg>
+            </button>
+            <button id="pauseToggleBtn" class="glass-btn rounded-full px-3 py-1.5 text-[11px] font-semibold text-white/90">Duraklat</button>
+            <button id="restartBtn" class="glass-btn rounded-full px-3 py-1.5 text-[11px] font-semibold text-white/90">Yeniden</button>
+            <div class="w-px h-4 bg-white/20"></div>
+            <button id="openMenuBtn" class="glass-btn rounded-full px-3 py-1.5 text-[11px] font-semibold text-white/90">Menü</button>
+        </div>
+    </footer>
+
+    <script>
+        /* =========================================================
+           ENHANCED PROCEDURAL WEB AUDIO ENGINE
+           (Sub-bass SMASH thump + Rising Rally Chimes)
+           ========================================================= */
+        class HyperAudio {
+            constructor() {
+                this.ctx = null;
+                this.enabled = true;
+            }
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) this.ctx = new AudioCtx();
+                }
+                if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+            }
+            toggle() {
+                this.enabled = !this.enabled;
+                return this.enabled;
+            }
+            playPaddleHit(speedRatio, rally, isSmash, isLeft) {
+                if (!this.enabled || !this.ctx) return;
+                const now = this.ctx.currentTime;
+
+                // Harmonic pitch rises with rally combo
+                const base = isLeft ? 420 : 480;
+                const freq = Math.min(1150, base + rally * 28 + Math.max(0, speedRatio - 1) * 180);
+
+                // Glassy transient chime
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = isSmash ? 'sawtooth' : 'sine';
+                osc.frequency.setValueAtTime(freq, now);
+                osc.frequency.exponentialRampToValueAtTime(freq * (isSmash ? 1.8 : 1.35), now + 0.04);
+                osc.frequency.exponentialRampToValueAtTime(freq * 0.65, now + (isSmash ? 0.22 : 0.14));
+
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.linearRampToValueAtTime(isSmash ? 0.2 : 0.18, now + 0.005);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + (isSmash ? 0.24 : 0.16));
+
+                const filter = this.ctx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(isSmash ? 3200 : 2400, now);
+
+                osc.connect(filter);
+                filter.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.26);
+
+                // Deep sub-bass punch on SMASH
+                if (isSmash) {
+                    const sub = this.ctx.createOscillator();
+                    const subGain = this.ctx.createGain();
+                    sub.type = 'sine';
+                    sub.frequency.setValueAtTime(145, now);
+                    sub.frequency.exponentialRampToValueAtTime(38, now + 0.24);
+                    subGain.gain.setValueAtTime(0.38, now);
+                    subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+                    sub.connect(subGain);
+                    subGain.connect(this.ctx.destination);
+                    sub.start(now);
+                    sub.stop(now + 0.28);
+                }
+            }
+            playWallHit(speedRatio) {
+                if (!this.enabled || !this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'triangle';
+                const f = 310 + Math.min(speedRatio, 2.2) * 90;
+                osc.frequency.setValueAtTime(f, now);
+                osc.frequency.exponentialRampToValueAtTime(f * 0.45, now + 0.075);
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.linearRampToValueAtTime(0.1, now + 0.004);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.09);
+            }
+            playScore(isP1) {
+                if (!this.enabled || !this.ctx) return;
+                const now = this.ctx.currentTime;
+                const chord = isP1 ? [523.25, 659.25, 783.99, 1046.5] : [440, 554.37, 659.25, 880];
+                chord.forEach((f, i) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    const t = now + i * 0.055;
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(f, t);
+                    gain.gain.setValueAtTime(0.001, t);
+                    gain.gain.linearRampToValueAtTime(0.12, t + 0.018);
+                    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.5);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(t);
+                    osc.stop(t + 0.52);
+                });
+            }
+        }
+
+        /* =========================================================
+           THEME PALETTE HELPER
+           ========================================================= */
+        const themes = {
+            ocean: { p1: '#38bdf8', p1Deep: '#0284c7', p2: '#e879f9', p2Deep: '#a21caf' },
+            cyber: { p1: '#22d3ee', p1Deep: '#0891b2', p2: '#f472b6', p2Deep: '#be185d' },
+            gold:  { p1: '#fbbf24', p1Deep: '#b45309', p2: '#fb7185', p2Deep: '#be123c' }
+        };
+
+        /* =========================================================
+           STRICT 60 FPS ENGINE & GAME STATE
+           ========================================================= */
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const arenaContainer = document.getElementById('arenaContainer');
+        const audio = new HyperAudio();
+
+        // Ambient Aurora Orbs (react gently to ball)
+        const orb1 = document.getElementById('orb1');
+        const orb2 = document.getElementById('orb2');
+        const orb3 = document.getElementById('orb3');
+
+        // UI Refs
+        const p1ScoreEl = document.getElementById('p1Score');
+        const p2ScoreEl = document.getElementById('p2Score');
+        const p2LabelEl = document.getElementById('p2Label');
+        const p2HintEl = document.getElementById('p2Hint');
+        const fpsBadgeEl = document.getElementById('fpsBadge');
+        const rallyBadgeEl = document.getElementById('rallyBadge');
+        const speedTextEl = document.getElementById('speedText');
+        const targetBadgeEl = document.getElementById('targetBadge');
+        const quickScoreValEl = document.getElementById('quickScoreVal');
+
+        const menuOverlay = document.getElementById('menuOverlay');
+        const pauseOverlay = document.getElementById('pauseOverlay');
+        const victoryOverlay = document.getElementById('victoryOverlay');
+        const winnerTextEl = document.getElementById('winnerText');
+        const finalScoreTextEl = document.getElementById('finalScoreText');
+        const difficultySection = document.getElementById('difficultySection');
+
+        let width = 800, height = 450, dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        // Fixed 60 FPS Constants
+        const TARGET_FPS = 60;
+        const FRAME_INTERVAL = 1000 / TARGET_FPS; // 16.6667 ms
+        const FIXED_DT = 1 / TARGET_FPS;          // 0.016667 s
+        let lastFrameTime = 0;
+        let fpsFrames = 0;
+        let fpsTimer = 0;
+
+        const state = {
+            theme: 'ocean',
+            mode: 'ai',
+            difficulty: 'medium',
+            targetScore: 7,
+            status: 'menu',
+            p1Score: 0,
+            p2Score: 0,
+            rallyCount: 0,
+            serveTimer: 0,
+            hitstopFrames: 0,
+            netPulse: 0,
+            shakeTime: 0,
+            shakeIntensity: 0,
+            smashFlashFrames: 0
+        };
+
+        const p1 = { x: 0, y: 0, prevY: 0, vy: 0, w: 14, h: 90, squash: 0, glow: 0, targetY: null };
+        const p2 = { x: 0, y: 0, prevY: 0, vy: 0, w: 14, h: 90, squash: 0, glow: 0, targetY: null };
+
+        const ball = {
+            x: 0, y: 0,
+            vx: 0, vy: 0,
+            r: 10,
+            baseSpeed: 440,
+            speed: 440,
+            maxSpeed: 1180,
+            isSmash: false,
+            trail: []
+        };
+
+        // VFX Pools
+        const ripples = [];
+        const particles = [];
+        const shards = []; // Glass confetti shards on score
+        const floatingTexts = []; // "SMASH!" popups
+
+        const keys = {};
+        const activePointers = new Map();
+
+        /* =========================================================
+           RESIZE & LAYOUT
+           ========================================================= */
+        function resizeCanvas() {
+            const rect = arenaContainer.getBoundingClientRect();
+            const oldW = width, oldH = height;
+            width = Math.max(320, rect.width);
+            height = Math.max(200, rect.height);
+            dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.round(width * dpr);
+            canvas.height = Math.round(height * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            const pH = Math.max(66, Math.min(118, height * 0.22));
+            const margin = Math.max(18, width * 0.038);
+            p1.w = p2.w = Math.max(12, Math.min(16, width * 0.017));
+            p1.h = p2.h = pH;
+            p1.x = margin;
+            p2.x = width - margin - p2.w;
+
+            ball.r = Math.max(8, Math.min(12, Math.min(width, height) * 0.023));
+            ball.baseSpeed = Math.max(350, width * 0.56);
+            ball.maxSpeed = ball.baseSpeed * 2.45;
+
+            if (oldW > 0 && oldH > 0) {
+                p1.y = (p1.y / oldH) * height;
+                p2.y = (p2.y / oldH) * height;
+                ball.x = (ball.x / oldW) * width;
+                ball.y = (ball.y / oldH) * height;
+            } else {
+                centerPaddles();
+                resetBall(1);
+            }
+            clampPaddle(p1);
+            clampPaddle(p2);
+        }
+
+        function centerPaddles() {
+            p1.y = p1.prevY = (height - p1.h) / 2;
+            p2.y = p2.prevY = (height - p2.h) / 2;
+            p1.vy = p2.vy = 0;
+        }
+
+        function clampPaddle(p) {
+            const minY = 10;
+            const maxY = height - p.h - 10;
+            if (p.y < minY) p.y = minY;
+            if (p.y > maxY) p.y = maxY;
+        }
+
+        /* =========================================================
+           VFX SPAWNERS
+           ========================================================= */
+        function addRipple(x, y, color, maxR = 72, lineWidth = 2.6) {
+            ripples.push({ x, y, r: 8, maxR, alpha: 0.95, color, lineWidth });
+        }
+
+        function addParticles(x, y, color, count = 14, speedScale = 1) {
+            for (let i = 0; i < count; i++) {
+                const a = Math.random() * Math.PI * 2;
+                const s = (90 + Math.random() * 260) * speedScale;
+                particles.push({
+                    x, y,
+                    vx: Math.cos(a) * s,
+                    vy: Math.sin(a) * s,
+                    r: 1.5 + Math.random() * 3.4,
+                    alpha: 1,
+                    life: 0.35 + Math.random() * 0.38,
+                    maxLife: 0.35 + Math.random() * 0.38,
+                    color
+                });
+            }
+        }
+
+        function addGlassShards(x, y, color, count = 22) {
+            for (let i = 0; i < count; i++) {
+                const a = Math.random() * Math.PI * 2;
+                const s = 120 + Math.random() * 340;
+                shards.push({
+                    x, y,
+                    vx: Math.cos(a) * s,
+                    vy: Math.sin(a) * s - 40,
+                    size: 5 + Math.random() * 9,
+                    rot: Math.random() * Math.PI * 2,
+                    vRot: (Math.random() - 0.5) * 14,
+                    alpha: 1,
+                    color
+                });
+            }
+        }
+
+        function addFloatingText(x, y, text, color) {
+            floatingTexts.push({ x, y, text, color, alpha: 1, vy: -55, scale: 1.35 });
+        }
+
+        function triggerShake(intensity = 6, duration = 0.14) {
+            state.shakeIntensity = Math.max(state.shakeIntensity, intensity);
+            state.shakeTime = Math.max(state.shakeTime, duration);
+        }
+
+        /* =========================================================
+           SERVE, SCORING & TELEMETRY
+           ========================================================= */
+        function resetBall(dir = 1) {
+            ball.x = width / 2;
+            ball.y = height / 2;
+            ball.speed = ball.baseSpeed;
+            ball.isSmash = false;
+            ball.trail = [];
+            state.rallyCount = 0;
+            state.serveTimer = 0.45;
+            const angle = (Math.random() * 0.5 - 0.25);
+            ball.vx = Math.cos(angle) * ball.speed * dir;
+            ball.vy = Math.sin(angle) * ball.speed;
+            updateTelemetry();
+        }
+
+        function updateTelemetry() {
+            const kmh = Math.round((ball.speed / ball.baseSpeed) * 62);
+            speedTextEl.textContent = `${kmh} KM/S`;
+            rallyBadgeEl.textContent = state.rallyCount > 0 ? `RALLİ: ${state.rallyCount}x` : 'RALLİ: 0';
+            rallyBadgeEl.style.color = ball.isSmash ? '#fde047' : (state.rallyCount >= 5 ? '#f472b6' : '#ffffff');
+        }
+
+        function popEl(el) {
+            el.classList.remove('score-pop');
+            void el.offsetWidth;
+            el.classList.add('score-pop');
+        }
+
+        function handleScore(scorer) {
+            const t = themes[state.theme];
+            audio.playScore(scorer === 1);
+            triggerShake(10, 0.24);
+            state.smashFlashFrames = 4;
+
+            const sx = scorer === 1 ? width - 16 : 16;
+            const col = scorer === 1 ? t.p1 : t.p2;
+            addGlassShards(sx, ball.y, col, 28);
+            addParticles(sx, ball.y, '#ffffff', 22, 1.4);
+            addRipple(sx, ball.y, col, 130, 3.5);
+
+            if (scorer === 1) {
+                state.p1Score++;
+                p1ScoreEl.textContent = state.p1Score;
+                popEl(p1ScoreEl);
+            } else {
+                state.p2Score++;
+                p2ScoreEl.textContent = state.p2Score;
+                popEl(p2ScoreEl);
+            }
+
+            if (state.p1Score >= state.targetScore || state.p2Score >= state.targetScore) {
+                state.status = 'victory';
+                const p1Won = state.p1Score >= state.targetScore;
+                winnerTextEl.textContent = p1Won
+                    ? 'Oyuncu 1 Kazandı!'
+                    : (state.mode === 'ai' ? 'Yapay Zeka Kazandı!' : 'Oyuncu 2 Kazandı!');
+                finalScoreTextEl.textContent = `${state.p1Score} - ${state.p2Score}`;
+                victoryOverlay.classList.remove('overlay-hidden');
+            } else {
+                resetBall(scorer === 1 ? -1 : 1);
+            }
+        }
+
+        /* =========================================================
+           FIXED 60Hz PHYSICS UPDATE
+           ========================================================= */
+        function update(dt) {
+            // Subtle reactive aurora orb drift tied to ball position
+            const nx = (ball.x / Math.max(1, width) - 0.5) * 40;
+            const ny = (ball.y / Math.max(1, height) - 0.5) * 32;
+            orb1.style.transform = `translate3d(${nx * 0.9}px, ${ny * 0.7}px, 0)`;
+            orb2.style.transform = `translate3d(${-nx * 0.8}px, ${-ny * 0.8}px, 0)`;
+            orb3.style.transform = `translate3d(${nx * 1.1}px, ${-ny * 0.6}px, 0)`;
+
+            // Always update VFX pools smoothly
+            for (let i = ripples.length - 1; i >= 0; i--) {
+                const rp = ripples[i];
+                rp.r += (rp.maxR - rp.r) * 0.14 + dt * 50;
+                rp.alpha -= dt * 2.0;
+                if (rp.alpha <= 0) ripples.splice(i, 1);
+            }
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const pt = particles[i];
+                pt.x += pt.vx * dt;
+                pt.y += pt.vy * dt;
+                pt.vx *= 0.96;
+                pt.vy *= 0.96;
+                pt.life -= dt;
+                pt.alpha = Math.max(0, pt.life / pt.maxLife);
+                if (pt.life <= 0) particles.splice(i, 1);
+            }
+
+            for (let i = shards.length - 1; i >= 0; i--) {
+                const sh = shards[i];
+                sh.x += sh.vx * dt;
+                sh.y += sh.vy * dt;
+                sh.vy += 420 * dt; // subtle gravity
+                sh.rot += sh.vRot * dt;
+                sh.alpha -= dt * 0.95;
+                if (sh.alpha <= 0) shards.splice(i, 1);
+            }
+
+            for (let i = floatingTexts.length - 1; i >= 0; i--) {
+                const ft = floatingTexts[i];
+                ft.y += ft.vy * dt;
+                ft.scale += (1 - ft.scale) * 0.15;
+                ft.alpha -= dt * 1.35;
+                if (ft.alpha <= 0) floatingTexts.splice(i, 1);
+            }
+
+            p1.squash *= 0.84;
+            p2.squash *= 0.84;
+            p1.glow *= 0.9;
+            p2.glow *= 0.9;
+            state.netPulse *= 0.88;
+
+            // Chromatic Aberration SMASH pulse
+            if (state.smashFlashFrames > 0) {
+                state.smashFlashFrames--;
+                arenaContainer.classList.add('chromatic-flash');
+            } else {
+                arenaContainer.classList.remove('chromatic-flash');
+            }
+
+            // Screen Shake
+            if (state.shakeTime > 0) {
+                state.shakeTime = Math.max(0, state.shakeTime - dt);
+                const mag = state.shakeIntensity * (state.shakeTime / 0.22);
+                const sx = (Math.random() * 2 - 1) * mag;
+                const sy = (Math.random() * 2 - 1) * mag;
+                arenaContainer.style.transform = `translate3d(${sx}px, ${sy}px, 0)`;
+            } else {
+                arenaContainer.style.transform = 'translate3d(0, 0, 0)';
+                state.shakeIntensity = 0;
+            }
+
+            if (state.status !== 'playing') return;
+
+            // 3-frame hitstop freeze for juicy SMASH impact
+            if (state.hitstopFrames > 0) {
+                state.hitstopFrames--;
+                return;
+            }
+
+            const paddleSpeed = height * 1.22;
+
+            // Player 1 movement + velocity tracking for SMASH detection
+            p1.prevY = p1.y;
+            let p1Dir = 0;
+            if (keys['KeyW']) p1Dir -= 1;
+            if (keys['KeyS']) p1Dir += 1;
+            if (p1Dir !== 0) {
+                p1.targetY = null;
+                p1.y += p1Dir * paddleSpeed * dt;
+            } else if (p1.targetY !== null) {
+                p1.y += (p1.targetY - (p1.y + p1.h / 2)) * 0.28;
+            }
+            clampPaddle(p1);
+            p1.vy = (p1.y - p1.prevY) / dt;
+
+            // Player 2 / AI movement
+            p2.prevY = p2.y;
+            if (state.mode === '2p') {
+                let p2Dir = 0;
+                if (keys['ArrowUp']) p2Dir -= 1;
+                if (keys['ArrowDown']) p2Dir += 1;
+                if (p2Dir !== 0) {
+                    p2.targetY = null;
+                    p2.y += p2Dir * paddleSpeed * dt;
+                } else if (p2.targetY !== null) {
+                    p2.y += (p2.targetY - (p2.y + p2.h / 2)) * 0.28;
+                }
+            } else {
+                const cfg = {
+                    easy:   { speed: height * 0.52, react: 0.58, err: 26 },
+                    medium: { speed: height * 0.84, react: 0.34, err: 12 },
+                    hard:   { speed: height * 1.26, react: 0.05, err: 3 }
+                }[state.difficulty];
+
+                let targetY = height / 2;
+                if (ball.vx > 0 && ball.x > width * cfg.react) {
+                    targetY = ball.y + Math.sin(performance.now() * 0.005) * cfg.err;
+                }
+                const diff = targetY - (p2.y + p2.h / 2);
+                const maxM = cfg.speed * dt;
+                if (Math.abs(diff) > 2.5) p2.y += Math.max(-maxM, Math.min(maxM, diff));
+            }
+            clampPaddle(p2);
+            p2.vy = (p2.y - p2.prevY) / dt;
+
+            if (state.serveTimer > 0) {
+                state.serveTimer -= dt;
+                return;
+            }
+
+            // Sub-stepped anti-tunneling collision
+            const subSteps = 3;
+            const sdt = dt / subSteps;
+            const prevBallX = ball.x;
+
+            for (let s = 0; s < subSteps; s++) {
+                ball.x += ball.vx * sdt;
+                ball.y += ball.vy * sdt;
+
+                // Pulse center net when ball crosses midline
+                if ((prevBallX < width / 2 && ball.x >= width / 2) || (prevBallX > width / 2 && ball.x <= width / 2)) {
+                    state.netPulse = 1;
+                }
+
+                // Walls
+                if (ball.y - ball.r <= 8) {
+                    ball.y = 8 + ball.r;
+                    ball.vy = Math.abs(ball.vy);
+                    audio.playWallHit(ball.speed / ball.baseSpeed);
+                    addRipple(ball.x, 8, 'rgba(255,255,255,0.75)', 46, 2);
+                    addParticles(ball.x, 8, '#e0f2fe', 6, 0.7);
+                } else if (ball.y + ball.r >= height - 8) {
+                    ball.y = height - 8 - ball.r;
+                    ball.vy = -Math.abs(ball.vy);
+                    audio.playWallHit(ball.speed / ball.baseSpeed);
+                    addRipple(ball.x, height - 8, 'rgba(255,255,255,0.75)', 46, 2);
+                    addParticles(ball.x, height - 8, '#e0f2fe', 6, 0.7);
+                }
+
+                // Paddle 1 Collision
+                if (ball.vx < 0 &&
+                    ball.x - ball.r <= p1.x + p1.w &&
+                    ball.x + ball.r >= p1.x &&
+                    ball.y + ball.r >= p1.y &&
+                    ball.y - ball.r <= p1.y + p1.h) {
+                    ball.x = p1.x + p1.w + ball.r;
+                    onPaddleHit(p1, 1);
+                    break;
+                }
+
+                // Paddle 2 Collision
+                if (ball.vx > 0 &&
+                    ball.x + ball.r >= p2.x &&
+                    ball.x - ball.r <= p2.x + p2.w &&
+                    ball.y + ball.r >= p2.y &&
+                    ball.y - ball.r <= p2.y + p2.h) {
+                    ball.x = p2.x - ball.r;
+                    onPaddleHit(p2, -1);
+                    break;
+                }
+            }
+
+            // Record fluid tapered ribbon trail
+            ball.trail.unshift({ x: ball.x, y: ball.y });
+            const maxTrail = Math.min(26, Math.floor(14 + (ball.speed / ball.baseSpeed) * 6));
+            while (ball.trail.length > maxTrail) ball.trail.pop();
+
+            // Goals
+            if (ball.x + ball.r < 0) handleScore(2);
+            else if (ball.x - ball.r > width) handleScore(1);
+        }
+
+        function onPaddleHit(paddle, outDir) {
+            state.rallyCount++;
+            const t = themes[state.theme];
+            const hitPos = (ball.y - (paddle.y + paddle.h / 2)) / (paddle.h / 2); // -1..1
+            const angle = hitPos * (Math.PI * 0.35);
+
+            // Detect SMASH: fast moving paddle or edge shot after rally >= 2
+            const fastPaddle = Math.abs(paddle.vy) > height * 0.95;
+            const isSmash = fastPaddle || (Math.abs(hitPos) > 0.72 && state.rallyCount >= 3);
+
+            ball.isSmash = isSmash;
+            const mult = isSmash ? 1.18 : 1.055;
+            ball.speed = Math.min(ball.maxSpeed, ball.speed * mult + (isSmash ? 45 : 14));
+            ball.vx = Math.cos(angle) * ball.speed * outDir;
+            ball.vy = Math.sin(angle) * ball.speed;
+
+            const ratio = ball.speed / ball.baseSpeed;
+            audio.playPaddleHit(ratio, state.rallyCount, isSmash, outDir === 1);
+
+            paddle.squash = isSmash ? 1.4 : 1;
+            paddle.glow = isSmash ? 1.6 : 1;
+
+            const hitX = outDir === 1 ? paddle.x + paddle.w : paddle.x;
+            const col = isSmash ? '#fde047' : (outDir === 1 ? t.p1 : t.p2);
+
+            addRipple(hitX, ball.y, col, isSmash ? 105 : 74, isSmash ? 3.5 : 2.4);
+            addParticles(hitX, ball.y, col, isSmash ? 24 : 12, isSmash ? 1.45 : 0.95);
+
+            if (isSmash) {
+                state.hitstopFrames = 3; // Crisp 3-frame freeze
+                state.smashFlashFrames = 5;
+                triggerShake(8, 0.18);
+                addFloatingText(hitX + outDir * 36, ball.y - 18, 'SMASH!', '#fde047');
+            } else if (ratio > 1.45) {
+                triggerShake(4.5, 0.1);
+            }
+
+            updateTelemetry();
+        }
+
+        /* =========================================================
+           RENDERING (Tapered Ribbon, Glass Paddles, Shards)
+           ========================================================= */
+        function getBallColor(speedRatio) {
+            if (ball.isSmash || speedRatio >= 1.85) return '#fbbf24'; // Molten Gold
+            if (speedRatio >= 1.45) return '#f43f5e'; // Hot Magenta
+            if (speedRatio >= 1.2) return '#c084fc';  // Electric Violet
+            return themes[state.theme].p1;
+        }
+
+        function drawRoundedRect(x, y, w, h, r) {
+            const rad = Math.min(r, w / 2, h / 2);
+            ctx.beginPath();
+            ctx.moveTo(x + rad, y);
+            ctx.arcTo(x + w, y, x + w, y + h, rad);
+            ctx.arcTo(x + w, y + h, x, y + h, rad);
+            ctx.arcTo(x, y + h, x, y, rad);
+            ctx.arcTo(x, y, x + w, y, rad);
+            ctx.closePath();
+        }
+
+        function render() {
+            const t = themes[state.theme];
+            ctx.clearRect(0, 0, width, height);
+
+            // Center glowing frosted net (pulses on crossing)
+            ctx.save();
+            const pulseAlpha = 0.22 + state.netPulse * 0.48;
+            ctx.strokeStyle = `rgba(255, 255, 255, ${pulseAlpha})`;
+            ctx.lineWidth = 2 + state.netPulse * 2;
+            ctx.shadowColor = '#ffffff';
+            ctx.shadowBlur = state.netPulse * 18;
+            ctx.setLineDash([10, 12]);
+            ctx.beginPath();
+            ctx.moveTo(width / 2, 16);
+            ctx.lineTo(width / 2, height - 16);
+            ctx.stroke();
+
+            ctx.setLineDash([]);
+            ctx.strokeStyle = `rgba(255, 255, 255, ${0.1 + state.netPulse * 0.28})`;
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.arc(width / 2, height / 2, Math.min(width, height) * (0.12 + state.netPulse * 0.025), 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+
+            // Expanding concentric ripple rings
+            for (const rp of ripples) {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, rp.alpha);
+                ctx.strokeStyle = rp.color;
+                ctx.lineWidth = rp.lineWidth * (rp.alpha + 0.25);
+                ctx.beginPath();
+                ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // Spark particles
+            for (const pt of particles) {
+                ctx.save();
+                ctx.globalAlpha = pt.alpha;
+                ctx.fillStyle = pt.color;
+                ctx.shadowColor = pt.color;
+                ctx.shadowBlur = 10;
+                ctx.beginPath();
+                ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            // Glass Confetti Shards
+            for (const sh of shards) {
+                ctx.save();
+                ctx.translate(sh.x, sh.y);
+                ctx.rotate(sh.rot);
+                ctx.globalAlpha = Math.max(0, sh.alpha);
+                ctx.fillStyle = sh.color;
+                ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(0, -sh.size);
+                ctx.lineTo(sh.size * 0.7, 0);
+                ctx.lineTo(0, sh.size * 0.85);
+                ctx.lineTo(-sh.size * 0.55, 0.15 * sh.size);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // Liquid Glass Paddles (glow intensifies with rally combo)
+            const comboGlow = Math.min(18, state.rallyCount * 2.2);
+            drawGlassPaddle(p1, t.p1, t.p1Deep, comboGlow);
+            drawGlassPaddle(p2, t.p2, t.p2Deep, comboGlow);
+
+            // Fluid Tapered Ribbon Ball Trail
+            const speedRatio = ball.speed / ball.baseSpeed;
+            const activeColor = getBallColor(speedRatio);
+            if (ball.trail.length > 2) {
+                ctx.save();
+                ctx.lineCap = 'round';
+                for (let i = 0; i < ball.trail.length - 1; i++) {
+                    const pA = ball.trail[i];
+                    const pB = ball.trail[i + 1];
+                    const k = 1 - i / ball.trail.length;
+                    ctx.strokeStyle = activeColor;
+                    ctx.globalAlpha = k * (ball.isSmash ? 0.65 : 0.42);
+                    ctx.lineWidth = ball.r * 1.85 * k;
+                    ctx.beginPath();
+                    ctx.moveTo(pA.x, pA.y);
+                    ctx.lineTo(pB.x, pB.y);
+                    ctx.stroke();
+                }
+                ctx.restore();
+            }
+
+            // Supercharged Luminous Glass-Core Ball
+            ctx.save();
+            ctx.shadowColor = activeColor;
+            ctx.shadowBlur = 20 + (speedRatio - 1) * 18 + (ball.isSmash ? 14 : 0);
+
+            const grad = ctx.createRadialGradient(
+                ball.x - ball.r * 0.35, ball.y - ball.r * 0.35, ball.r * 0.1,
+                ball.x, ball.y, ball.r
+            );
+            grad.addColorStop(0, '#ffffff');
+            grad.addColorStop(0.55, ball.isSmash ? '#fef08a' : '#e0f2fe');
+            grad.addColorStop(1, activeColor);
+
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Specular crystal highlight
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = 'rgba(255,255,255,0.95)';
+            ctx.beginPath();
+            ctx.arc(ball.x - ball.r * 0.32, ball.y - ball.r * 0.32, ball.r * 0.28, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            // Floating "SMASH!" popups
+            for (const ft of floatingTexts) {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, ft.alpha);
+                ctx.translate(ft.x, ft.y);
+                ctx.scale(ft.scale, ft.scale);
+                ctx.font = '900 18px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillStyle = ft.color;
+                ctx.shadowColor = ft.color;
+                ctx.shadowBlur = 14;
+                ctx.fillText(ft.text, 0, 0);
+                ctx.restore();
+            }
+        }
+
+        function drawGlassPaddle(p, neon, deep, comboGlow) {
+            ctx.save();
+            const sx = p.squash * 4;
+            const sy = p.squash * 8;
+            const x = p.x - sx * 0.5;
+            const y = p.y - sy * 0.5;
+            const w = p.w + sx;
+            const h = p.h + sy;
+
+            ctx.shadowColor = neon;
+            ctx.shadowBlur = 15 + p.glow * 24 + comboGlow;
+
+            const grad = ctx.createLinearGradient(x, y, x + w, y);
+            grad.addColorStop(0, 'rgba(255,255,255,0.48)');
+            grad.addColorStop(0.45, neon + 'cc');
+            grad.addColorStop(1, deep + 'e0');
+
+            drawRoundedRect(x, y, w, h, w / 2);
+            ctx.fillStyle = grad;
+            ctx.fill();
+
+            // Inner glowing core
+            ctx.shadowBlur = 0;
+            const coreW = Math.max(3, w * 0.34);
+            drawRoundedRect(x + (w - coreW) / 2, y + 6, coreW, h - 12, coreW / 2);
+            ctx.fillStyle = 'rgba(255,255,255,0.78)';
+            ctx.fill();
+
+            // Bright rim stroke
+            drawRoundedRect(x, y, w, h, w / 2);
+            ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+            ctx.lineWidth = 1.3;
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        /* =========================================================
+           ROCK-SOLID 60 FPS LIMITER & FIXED-TIMESTEP LOOP
+           ========================================================= */
+        function gameLoop(now) {
+            requestAnimationFrame(gameLoop);
+            if (!lastFrameTime) {
+                lastFrameTime = now;
+                return;
+            }
+
+            const elapsed = now - lastFrameTime;
+            if (elapsed >= FRAME_INTERVAL) {
+                // Adjust for drift so it locks precisely at 60Hz
+                lastFrameTime = now - (elapsed % FRAME_INTERVAL);
+
+                update(FIXED_DT);
+                render();
+
+                // Live FPS Telemetry update every 500ms
+                fpsFrames++;
+                fpsTimer += elapsed;
+                if (fpsTimer >= 500) {
+                    const actualFps = Math.min(60, Math.round((fpsFrames * 1000) / fpsTimer));
+                    fpsBadgeEl.textContent = `${actualFps} FPS`;
+                    fpsFrames = 0;
+                    fpsTimer = 0;
+                }
+            }
+        }
+
+        /* =========================================================
+           UI, THEME & INPUT WIRING
+           ========================================================= */
+        function syncLabels() {
+            if (state.mode === 'ai') {
+                p2LabelEl.textContent = 'Yapay Zeka';
+                p2HintEl.textContent = { easy: 'Kolay', medium: 'Orta', hard: 'Pro' }[state.difficulty];
+            } else {
+                p2LabelEl.textContent = 'Oyuncu 2';
+                p2HintEl.textContent = '↑ / ↓ Ok';
+            }
+            targetBadgeEl.textContent = `HEDEF: ${state.targetScore}`;
+            quickScoreValEl.textContent = state.targetScore;
+        }
+
+        function startNewMatch() {
+            audio.init();
+            state.p1Score = 0;
+            state.p2Score = 0;
+            p1ScoreEl.textContent = '0';
+            p2ScoreEl.textContent = '0';
+            state.status = 'playing';
+            centerPaddles();
+            resetBall(Math.random() > 0.5 ? 1 : -1);
+            syncLabels();
+            menuOverlay.classList.add('overlay-hidden');
+            pauseOverlay.classList.add('overlay-hidden');
+            victoryOverlay.classList.add('overlay-hidden');
+        }
+
+        function togglePause() {
+            if (state.status === 'playing') {
+                state.status = 'paused';
+                pauseOverlay.classList.remove('overlay-hidden');
+            } else if (state.status === 'paused') {
+                state.status = 'playing';
+                pauseOverlay.classList.add('overlay-hidden');
+                lastFrameTime = performance.now();
+            }
+        }
+
+        function openMenu() {
+            state.status = 'menu';
+            pauseOverlay.classList.add('overlay-hidden');
+            victoryOverlay.classList.add('overlay-hidden');
+            menuOverlay.classList.remove('overlay-hidden');
+        }
+
+        // Theme buttons
+        document.querySelectorAll('.theme-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                state.theme = btn.dataset.theme;
+                document.body.setAttribute('data-theme', state.theme);
+            });
+        });
+
+        // Mode buttons
+        const modeAiBtn = document.getElementById('modeAiBtn');
+        const mode2pBtn = document.getElementById('mode2pBtn');
+        modeAiBtn.addEventListener('click', () => {
+            state.mode = 'ai';
+            modeAiBtn.classList.add('active');
+            mode2pBtn.classList.remove('active');
+            difficultySection.style.opacity = '1';
+            difficultySection.style.pointerEvents = 'auto';
+            syncLabels();
+        });
+        mode2pBtn.addEventListener('click', () => {
+            state.mode = '2p';
+            mode2pBtn.classList.add('active');
+            modeAiBtn.classList.remove('active');
+            difficultySection.style.opacity = '0.35';
+            difficultySection.style.pointerEvents = 'none';
+            syncLabels();
+        });
+
+        // Difficulty buttons
+        document.querySelectorAll('.diff-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                state.difficulty = btn.dataset.diff;
+                syncLabels();
+            });
+        });
+
+        // Target score buttons
+        function setTargetScore(val) {
+            state.targetScore = val;
+            document.querySelectorAll('.score-btn').forEach(b => {
+                b.classList.toggle('active', Number(b.dataset.score) === val);
+            });
+            syncLabels();
+        }
+        document.querySelectorAll('.score-btn').forEach(btn => {
+            btn.addEventListener('click', () => setTargetScore(Number(btn.dataset.score)));
+        });
+        document.getElementById('quickScoreBtn').addEventListener('click', () => {
+            const order = [5, 7, 11];
+            setTargetScore(order[(order.indexOf(state.targetScore) + 1) % order.length]);
+        });
+
+        // Action buttons
+        document.getElementById('startBtn').addEventListener('click', startNewMatch);
+        document.getElementById('rematchBtn').addEventListener('click', startNewMatch);
+        document.getElementById('restartBtn').addEventListener('click', startNewMatch);
+        document.getElementById('resumeBtn').addEventListener('click', togglePause);
+        document.getElementById('pauseToggleBtn').addEventListener('click', togglePause);
+        document.getElementById('openMenuBtn').addEventListener('click', openMenu);
+        document.getElementById('menuBtnFromPause').addEventListener('click', openMenu);
+        document.getElementById('menuBtnFromVictory').addEventListener('click', openMenu);
+
+        // Sound toggle
+        const soundOnIcon = document.getElementById('soundOnIcon');
+        const soundOffIcon = document.getElementById('soundOffIcon');
+        document.getElementById('soundToggleBtn').addEventListener('click', () => {
+            audio.init();
+            const on = audio.toggle();
+            soundOnIcon.classList.toggle('hidden', !on);
+            soundOffIcon.classList.toggle('hidden', on);
+        });
+
+        // Keyboard input
+        window.addEventListener('keydown', e => {
+            if (['ArrowUp', 'ArrowDown', 'Space'].includes(e.code)) e.preventDefault();
+            keys[e.code] = true;
+            if (e.code === 'Space' || e.code === 'KeyP') togglePause();
+        });
+        window.addEventListener('keyup', e => { keys[e.code] = false; });
+
+        // Pointer / Touch Controls
+        function handlePointer(e) {
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            if (state.mode === 'ai') p1.targetY = y;
+            else if (x < width / 2) p1.targetY = y;
+            else p2.targetY = y;
+        }
+        canvas.addEventListener('pointerdown', e => {
+            audio.init();
+            activePointers.set(e.pointerId, true);
+            handlePointer(e);
+        });
+        canvas.addEventListener('pointermove', e => {
+            if (e.pointerType === 'mouse' || activePointers.has(e.pointerId)) handlePointer(e);
+        });
+        canvas.addEventListener('pointerup', e => activePointers.delete(e.pointerId));
+        canvas.addEventListener('pointercancel', e => activePointers.delete(e.pointerId));
+
+        window.addEventListener('resize', resizeCanvas);
+        window.onload = function () {
+            resizeCanvas();
+            syncLabels();
+            requestAnimationFrame(gameLoop);
+        };
+    </script>
+</body>
+</html>
